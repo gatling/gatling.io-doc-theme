@@ -83,6 +83,7 @@ $navbar-dark-active-color: $link-color-dark;
 
 [data-dark-mode] body .docs-link:hover,
 [data-dark-mode] body .docs-link.active,
+[data-dark-mode] body .docs-link-chevron.active,
 [data-dark-mode] body .page-links a:hover {
   text-decoration: none;
   color: $link-color-dark;
