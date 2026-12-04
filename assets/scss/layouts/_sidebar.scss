@@ -21,6 +21,23 @@ a.docs-link {
   font-size: $font-size-base;
 }
 
+// Section with its own page: collapse toggle followed by a link to the page
+.docs-link-section {
+  display: flex;
+  align-items: baseline;
+}
+
+.docs-link-toggle {
+  flex-shrink: 0;
+  padding: 0 0.25rem 0 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: $font-size-base;
+  line-height: inherit;
+  cursor: pointer;
+}
+
 .page-links li {
   margin-top: 0.375rem;
   padding-top: 0.375rem;

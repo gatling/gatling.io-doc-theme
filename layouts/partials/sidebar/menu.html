@@ -13,11 +13,32 @@
     {{- if .IsPage -}}{{- $scratch.Add "pagesByOrdering" . -}}{{- end -}}
     {{ if gt $depth 0 }}<li>{{ end }}
       {{- $title := default .Title .Params.menutitle -}}
-      <a class="docs-link{{ if in $currentPage.RelPermalink .RelPermalink }} active{{ end }}" title="{{ $title }}" {{ if and .IsSection (gt $depth 0) }}href="#collapsable-{{ .File.UniqueID }}" data-toggle="collapse" role="button" aria-expanded="{{ .IsAncestor $currentPage }}" aria-controls="collapsable-{{ .File.UniqueID }}"{{ else }}href="{{ .RelPermalink }}"{{ end }}>
-        {{ if eq $depth 0 }}<h3>{{ else }}{{ if and (.IsAncestor $currentPage) (not (eq $currentPage .)) }}<i class="fas fa-chevron-down"></i> {{ else if .IsSection }}<i class="fas fa-chevron-right"></i> {{ end }}{{ end }}{{ $title }}{{ with .Params.badge }} <span class="badge badge-{{ .type }}">{{ .label }}</span>{{ end }}{{ if eq $depth 0 }}</h3>{{ end }}
+      {{- /* Sections with their own content (in _index.md) get a link to their page, next to the collapse toggle */ -}}
+      {{- $linkedSection := and .IsSection (gt $depth 0) (ne (trim .RawContent " \t\r\n") "") -}}
+      {{- $expanded := or (.IsAncestor $currentPage) (and $linkedSection (eq $currentPage .)) -}}
+      {{- /*
+        Sections (below the top level) highlight their chevron when the section page or one of its subpages is open,
+        and their name only when the section page itself is open
+      */ -}}
+      {{- $isSection := and .IsSection (gt $depth 0) -}}
+      {{- $active := cond $isSection (eq $currentPage .) (in $currentPage.RelPermalink .RelPermalink) -}}
+      {{- $chevronClass := printf "fas docs-link-chevron%s" (cond (and $isSection (or (.IsAncestor $currentPage) (eq $currentPage .))) " active" "") -}}
+      {{- if $linkedSection }}
+      <div class="docs-link-section">
+        <button type="button" class="docs-link-toggle" data-toggle="collapse" aria-expanded="{{ $expanded }}" aria-controls="collapsable-{{ .File.UniqueID }}" aria-label="Expand or collapse {{ $title }}">
+          <i class="{{ $chevronClass }} fa-chevron-{{ if $expanded }}down{{ else }}right{{ end }}"></i>
+        </button>
+        <a class="docs-link{{ if $active }} active{{ end }}" title="{{ $title }}" href="{{ .RelPermalink }}">
+          {{- $title }}{{ with .Params.badge }} <span class="badge badge-{{ .type }}">{{ .label }}</span>{{ end -}}
+        </a>
+      </div>
+      {{- else }}
+      <a class="docs-link{{ if $active }} active{{ end }}" title="{{ $title }}" {{ if and .IsSection (gt $depth 0) }}href="#collapsable-{{ .File.UniqueID }}" data-toggle="collapse" role="button" aria-expanded="{{ .IsAncestor $currentPage }}" aria-controls="collapsable-{{ .File.UniqueID }}"{{ else }}href="{{ .RelPermalink }}"{{ end }}>
+        {{ if eq $depth 0 }}<h3>{{ else }}{{ if and (.IsAncestor $currentPage) (not (eq $currentPage .)) }}<i class="{{ $chevronClass }} fa-chevron-down"></i> {{ else if .IsSection }}<i class="{{ $chevronClass }} fa-chevron-right"></i> {{ end }}{{ end }}{{ $title }}{{ with .Params.badge }} <span class="badge badge-{{ .type }}">{{ .label }}</span>{{ end }}{{ if eq $depth 0 }}</h3>{{ end }}
       </a>
+      {{- end }}
       {{ if .IsSection -}}
-        <ul {{ if gt $depth 0 }}id="collapsable-{{ .File.UniqueID }}"{{ end }} class="list-unstyled{{ if and (gt $depth 0) (not (.IsAncestor $currentPage)) }} collapse{{ end }}">
+        <ul {{ if gt $depth 0 }}id="collapsable-{{ .File.UniqueID }}"{{ end }} class="list-unstyled{{ if and (gt $depth 0) (not $expanded) }} collapse{{ end }}">
           {{- $page := . -}}
           {{- $children := $page.Pages | union $page.Sections -}}
           {{- $children := where $children ".Params.private" "ne" true -}}
