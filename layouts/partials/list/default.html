@@ -1,5 +1,5 @@
 {{ if not (.HasShortcode "home-hero") }}<h1 class="text-left">{{ .Title }}</h1>{{ end }}
-<div class="text-left">{{ .Content }}</div>
+<div class="text-left">{{ if .IsHome }}{{ .Content }}{{ else }}{{ partial "main/headline-hash.html" .Content }}{{ end }}</div>
 {{ if not .IsHome }}
   <div class="card-list">
     {{- $page := . -}}
