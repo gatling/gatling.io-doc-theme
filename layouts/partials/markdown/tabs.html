@@ -4,4 +4,5 @@
   {{- $fence := partial "markdown/fence.html" (dict "code" (strings.Trim $code "\r\n") "lang" $.lang) -}}
   {{- $blocks = $blocks | append (printf "**%s**\n\n%s" $label $fence) -}}
 {{- end -}}
-{{- return delimit $blocks "\n\n" -}}
+{{- /* A blank line first: a label right after a line of text would join its paragraph */ -}}
+{{- return printf "\n%s" (delimit $blocks "\n\n") -}}
