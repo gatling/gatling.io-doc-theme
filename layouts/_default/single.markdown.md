@@ -1,1 +1,1 @@
-{{- .RawContent -}}
+{{- partial "markdown/page.html" . -}}
