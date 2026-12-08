@@ -4,8 +4,5 @@
 {{- if not $image -}}
   {{- errorf "[%s] no image matching %s." .Page.Path $path -}}
 {{- end -}}
-{{- $markdown := printf "![%s](%s)" (.Get "alt") $image.Permalink -}}
-{{- with .Get "caption" -}}
-  {{- $markdown = printf "%s\n\n%s" $markdown (plainify .) -}}
-{{- end -}}
-{{- partial "markdown/indent.html" (dict "shortcode" . "text" $markdown) -}}
+![{{ .Get "alt" }}]({{ $image.Permalink }})
+{{- with .Get "caption" }}{{ printf "\n\n%s" (plainify .) }}{{ end -}}
