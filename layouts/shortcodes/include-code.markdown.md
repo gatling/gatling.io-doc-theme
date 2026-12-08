@@ -18,4 +18,4 @@
   {{- $blocks = $blocks | append $block -}}
 {{- end -}}
 {{- /* A blank line first: a label right after a line of text would join its paragraph */ -}}
-{{- printf "\n%s" (delimit $blocks "\n\n") -}}
+{{- partial "markdown/indent.html" (dict "shortcode" . "text" (printf "\n%s" (delimit $blocks "\n\n"))) -}}
