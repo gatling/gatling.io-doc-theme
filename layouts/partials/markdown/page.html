@@ -1,0 +1,27 @@
+{{- /*
+  A page's Markdown version: title, description and URL, the content with its shortcodes rendered (their
+  .markdown.md templates), then the section's pages. Served as the page's index.md and repeated in llms-full.txt.
+  Pages that open with home-hero get their title from it, as in the HTML layout.
+*/ -}}
+{{- $blocks := slice -}}
+{{- if not (.HasShortcode "home-hero") -}}
+  {{- $header := printf "# %s" .Title -}}
+  {{- with .Description -}}
+    {{- $header = printf "%s\n\n> %s" $header . -}}
+  {{- end -}}
+  {{- with .OutputFormats.Get "html" -}}
+    {{- $header = printf "%s\n\nURL: %s" $header .Permalink -}}
+  {{- end -}}
+  {{- $blocks = $blocks | append $header -}}
+{{- end -}}
+{{- with strings.TrimSpace .RenderShortcodes -}}
+  {{- $blocks = $blocks | append . -}}
+{{- end -}}
+{{- with partial "markdown/children.html" . -}}
+  {{- $links := slice -}}
+  {{- range where . "Title" "ne" "" -}}
+    {{- $links = $links | append (partial "markdown/link.html" .) -}}
+  {{- end -}}
+  {{- $blocks = $blocks | append (printf "## Pages in this section\n\n%s" (delimit $links "\n")) -}}
+{{- end -}}
+{{- return delimit $blocks "\n\n" -}}

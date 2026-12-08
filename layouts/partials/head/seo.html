@@ -50,6 +50,9 @@
 {{ range .AlternativeOutputFormats -}}
   <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink | safeURL }}">
 {{ end -}}
+{{ with site.GetPage "/llms" -}}{{ with .OutputFormats.Get "markdown" -}}
+  <link rel="describedby" href="{{ .Permalink | safeURL }}">
+{{ end -}}{{ end -}}
 
 {{ if ne .Site.Params.private true -}}
 {{ partial "head/structured-data.html" . }}
