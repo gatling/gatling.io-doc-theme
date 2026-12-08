@@ -5,17 +5,28 @@
 */ -}}
 {{- $blocks := slice -}}
 {{- if not (.HasShortcode "home-hero") -}}
-  {{- $header := printf "# %s" .Title -}}
+  {{- with .Title -}}
+    {{- $blocks = $blocks | append (printf "# %s" .) -}}
+  {{- end -}}
   {{- with .Description -}}
-    {{- $header = printf "%s\n\n> %s" $header . -}}
+    {{- $blocks = $blocks | append (printf "> %s" .) -}}
   {{- end -}}
   {{- with .OutputFormats.Get "html" -}}
-    {{- $header = printf "%s\n\nURL: %s" $header .Permalink -}}
+    {{- $blocks = $blocks | append (printf "URL: %s" .Permalink) -}}
   {{- end -}}
-  {{- $blocks = $blocks | append $header -}}
 {{- end -}}
 {{- with strings.TrimSpace .RenderShortcodes -}}
-  {{- $blocks = $blocks | append . -}}
+  {{- /* ref points to the Markdown version of its target: right for a link, but code is copied into the reader's
+    files, where a URL has to open the HTML page. Every other piece between two fences is a code block. */ -}}
+  {{- $markdownURL := printf `(%s[^\s"'<>)]*/)index\.md` (absURL "/") -}}
+  {{- $pieces := slice -}}
+  {{- range $index, $piece := split . "```" -}}
+    {{- if modBool $index 2 | not -}}
+      {{- $piece = replaceRE $markdownURL "$1" $piece -}}
+    {{- end -}}
+    {{- $pieces = $pieces | append $piece -}}
+  {{- end -}}
+  {{- $blocks = $blocks | append (delimit $pieces "```") -}}
 {{- end -}}
 {{- with partial "markdown/children.html" . -}}
   {{- $links := slice -}}
