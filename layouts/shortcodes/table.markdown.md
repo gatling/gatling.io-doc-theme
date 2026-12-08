@@ -1,2 +1,2 @@
 {{- /* Markdown version of table.html: the table as written. */ -}}
-{{- strings.TrimSpace .InnerDeindent -}}
+{{- partial "markdown/indent.html" (dict "shortcode" . "text" (strings.TrimSpace .InnerDeindent)) -}}
