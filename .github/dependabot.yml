@@ -8,6 +8,12 @@ updates:
       babel:
         patterns:
           - "@babel/*"
+      # Each stylelint-config-standard major requires one stylelint major as a peer dependency:
+      # bumped alone, either package fails npm ci.
+      stylelint:
+        patterns:
+          - "stylelint"
+          - "stylelint-config-*"
     ignore:
       # Upgrade to v7 is non-trivial, including changing the Sass compiler required (see https://docs.fontawesome.com/upgrade/scss).
       # It's probably better to wait to handle this with the future upgrade of the base theme.
